@@ -120,6 +120,7 @@ template<> struct vec<4> {
     vec<4>& operator+=(const vec<4>& v) { x += v.x; y += v.y; z += v.z; w += v.w; return *this; }
     vec<4>& operator-=(const vec<4>& v) { x -= v.x; y -= v.y; z -= v.z; w -= v.w; return *this; }
     vec<2> xy() const { return {x, y}; }
+    vec<3> xyz() const { return {x, y, z}; }
 };
 
 // 向量叉乘 (仅限 3D)
