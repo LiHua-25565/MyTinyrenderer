@@ -59,28 +59,38 @@ struct PhongShader : IShader {
     const Model &model;
     TGAColor color = {};
     vec3 tri[3];    // 三角形在眼坐标系下的顶点
+    vec3 tri_normal[3]; // 三角形在眼坐标系下的法线
+    vec3 l;
+    mat<4,4> normal_matrix;
+    double f = 0.;
     float k = 30;   // 高光指数
     float ambient = 0.1;
 
     PhongShader(const Model &m) : model(m) {
+        normal_matrix = invert_transpose(ModelView);
+        l = normalized(ModelView * vec4{light.x, light.y, light.z, 0.}).xyz();
+        f = norm(eye-center);
     }
 
     virtual vec4 vertex(const int face_idx, const int vert_idx) {
         vec3 v = model.vert(model.face(face_idx)[vert_idx].v);                          // current vertex in object coordinates
+        vec3 vn = model.norm(model.face(face_idx)[vert_idx].vn);
         vec4 gl_Position = ModelView * vec4{v.x, v.y, v.z, 1.};
+        vec4 gl_Normal = normal_matrix * vec4{vn.x, vn.y, vn.z, 0.};
         tri[vert_idx] = gl_Position.xyz();                            // in eye coordinates
+        tri_normal[vert_idx] = normalized(gl_Normal.xyz());                            // in eye coordinates
         return Perspective * gl_Position;                         // in clip coordinates
     }
 
     virtual std::pair<bool,TGAColor> fragment(const vec3 bar) const {
-        vec3 n = normalized(cross(tri[1] - tri[0], tri[2] - tri[1]));   // 法线
+        vec3 n = normalized(tri_normal[0]*bar.x + tri_normal[1]*bar.y + tri_normal[2]*bar.z);   // 法线
         vec3 p = tri[0] * bar.x + tri[1] * bar.y + tri[2] * bar.z;  // 插值坐标
-        vec3 v = normalized(-p);     // 视线方向
-        vec3 l = normalized(light);     // 简化光照方向为眼坐标 
+        vec3 v = normalized(vec3{0,0,f}-p);     // 视线方向
+        
         double diffuse = std::max(0.0, dot(n, l));
         vec3 r = normalized(2.0 * dot(n, l) * n - l);
-        double specular = std::max(0.0, pow(std::max(0.0, dot(r, v)), k)); //防止对负数求 pow 产生 NaN
-        double intensity = ambient + diffuse + specular;
+        double specular = (dot(n, l) > 0) ? pow(std::max(0.0, dot(r, v)), k) : 0.0; //防止对负数求 pow 产生 NaN
+        double intensity = ambient + 0.5*diffuse + specular;
         int final_c = std::max(0, std::min(255, static_cast<int>(intensity * 255)));
         TGAColor final_color = {static_cast<unsigned char>(final_c), static_cast<unsigned char>(final_c), static_cast<unsigned char>(final_c), 255};
         
@@ -97,11 +107,13 @@ int main(int argc, char** argv) {
         return 1;
     }
     Model model(argv[1]);
-    PhongShader shader(model);
+    
 
     lookat(eye, center, up);                              
     perspective(norm(eye-center));                        
     viewport(width/16, height/16, width*7/8, height*7/8); 
+
+    PhongShader shader(model);
 
     for (int i = 0; i < model.nfaces(); i++) {
         shader.color = { static_cast<unsigned char>(std::rand()%255), static_cast<unsigned char>(std::rand()%255), static_cast<unsigned char>(std::rand()%255), 255 };

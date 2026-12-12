@@ -214,7 +214,9 @@ template<int n> mat<n, n> inverse(const mat<n, n>& m) {
         for (int j = i + 1; j < n; j++) {
             if (std::abs(a[j][i]) > std::abs(a[pivot][i])) pivot = j;
         }
-        assert(std::abs(a[pivot][i]) > 1e-8); // 不可逆矩阵
+        if (std::abs(a[pivot][i]) < 1e-8) {
+            throw std::runtime_error("Matrix is singular and cannot be inverted.");
+        }
         std::swap(a[i], a[pivot]);
         std::swap(ret[i], ret[pivot]);
 
@@ -235,6 +237,11 @@ template<int n> mat<n, n> inverse(const mat<n, n>& m) {
         }
     }
     return ret;
+}
+
+// 矩阵求逆并转置 (方阵)
+template<int n> mat<n, n> invert_transpose(const mat<n, n>& m) {
+    return inverse(m).transpose();
 }
 
 typedef mat<3,3> mat3;

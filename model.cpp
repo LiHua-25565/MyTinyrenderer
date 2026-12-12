@@ -20,16 +20,16 @@ Model::Model(const char* filename) : verts_(), faces_() {
             for (int i=0; i<3; i++) iss >> v[i];
             verts_.push_back(v);
         }
-        else if (!line.compare(0, 2, "vt ")) {
-            iss >> trash;
+        else if (!line.compare(0, 3, "vt ")) {
+            iss >> trash >> trash;
             vec2 t;
-            iss >> t[0] >> trash >> t[1];
+            iss >> t[0] >> t[1];
             texs_.push_back(t);
         }
-        else if (!line.compare(0, 2, "vn ")) {
-            iss >> trash;
+        else if (!line.compare(0, 3, "vn ")) {
+            iss >> trash >> trash;
             vec3 n;
-            iss >> n[0] >> trash >> n[1] >> trash >> n[2];
+            iss >> n[0] >> n[1] >> n[2];
             normals_.push_back(n);
         }
         else if (!line.compare(0, 2, "f ")) {
