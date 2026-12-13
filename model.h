@@ -14,21 +14,24 @@ struct VertexIndex{
 
 class Model {
     private:
-        std::vector<vec3> verts_;
+        std::vector<vec4> verts_;
         std::vector<vec2> texs_;
-        std::vector<vec3> normals_;
+        std::vector<vec4> normals_;
         std::vector<std::vector<VertexIndex>> faces_;
+        TGAImage normalmap_ = {};
+        TGAImage texmap_ = {};
+        TGAImage specularmap_ = {};
     public:
-        Model(const char* filename);
+        Model(const std::string filename);
         ~Model();
         int nverts();
         int nfaces();
         std::vector<VertexIndex> face(int idx);
         const std::vector<VertexIndex>& face(int idx) const;
-        vec3 vert(int i);
-        const vec3& vert(int i) const;
-        vec2 tex(int i);
-        const vec2& tex(int i) const;
-        vec3 norm(int i);
-        const vec3& norm(int i) const;
+        vec4 vert(int i) const;
+        vec2 uv(int i) const;
+        vec4 norm(int i) const;
+        vec4 norm(const vec2& uv) const;
+        TGAColor tex(const vec2& uv) const;
+        double specular(const vec2& uv) const;
 };

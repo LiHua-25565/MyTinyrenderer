@@ -239,6 +239,20 @@ template<int n> mat<n, n> inverse(const mat<n, n>& m) {
     return ret;
 }
 
+// 二阶矩阵求逆
+template<> inline mat<2,2> inverse(const mat<2,2>& m) {
+    double det = m.det();
+    if (std::abs(det) < 1e-8) {
+        throw std::runtime_error("Matrix is singular and cannot be inverted.");
+    }
+    mat<2,2> ret;
+    ret[0][0] = m[1][1] / det;
+    ret[0][1] = -m[0][1] / det;
+    ret[1][0] = -m[1][0] / det;
+    ret[1][1] = m[0][0] / det;
+    return ret;
+}
+
 // 矩阵求逆并转置 (方阵)
 template<int n> mat<n, n> invert_transpose(const mat<n, n>& m) {
     return inverse(m).transpose();
@@ -246,3 +260,5 @@ template<int n> mat<n, n> invert_transpose(const mat<n, n>& m) {
 
 typedef mat<3,3> mat3;
 typedef mat<4,4> mat4;
+
+// 矩阵

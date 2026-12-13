@@ -7,15 +7,15 @@
 mat<4,4> ModelView, Viewport, Perspective;  // 模型视图矩阵、视口矩阵、透视矩阵
 std::vector<float> zbuffer;
 
-void lookat(const vec3 eye, const vec3 center, const vec3 up) {
-    vec3 diff = eye - center;
+void lookat(const vec4 eye, const vec4 center, const vec4 up) {
+    vec3 diff = eye.xyz() - center.xyz();
     // 如果两个点重合，让相机稍微往后退一点点，默认看向 -Z 轴
     if (norm(diff) < 1e-6) {
         diff.z = 1e-5; 
     }
     
     vec3 n = normalized(diff);
-    vec3 l = normalized(cross(up,n));
+    vec3 l = normalized(cross(up.xyz(), n));
     vec3 m = normalized(cross(n, l));
     ModelView = mat<4,4>{{{l.x,l.y,l.z,0}, {m.x,m.y,m.z,0}, {n.x,n.y,n.z,0}, {0,0,0,1}}} *
                 mat<4,4>{{{1,0,0,-center.x}, {0,1,0,-center.y}, {0,0,1,-center.z}, {0,0,0,1}}};

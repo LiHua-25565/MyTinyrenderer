@@ -5,7 +5,7 @@
 #include <sstream>
 #include <algorithm>
 
-Model::Model(const char* filename) : verts_(), faces_() {
+Model::Model(const std::string filename) : verts_(), faces_() {
     std::ifstream in;
     in.open(filename, std::ifstream::in);
     if (in.fail()) return;
@@ -18,7 +18,7 @@ Model::Model(const char* filename) : verts_(), faces_() {
             iss >> trash;
             vec3 v;
             for (int i=0; i<3; i++) iss >> v[i];
-            verts_.push_back(v);
+            verts_.push_back(vec4{v.x, v.y, v.z, 1.});
         }
         else if (!line.compare(0, 3, "vt ")) {
             iss >> trash >> trash;
@@ -30,7 +30,7 @@ Model::Model(const char* filename) : verts_(), faces_() {
             iss >> trash >> trash;
             vec3 n;
             iss >> n[0] >> n[1] >> n[2];
-            normals_.push_back(n);
+            normals_.push_back(vec4{n.x, n.y, n.z, 0.});
         }
         else if (!line.compare(0, 2, "f ")) {
             std::vector<VertexIndex> f;
@@ -43,6 +43,18 @@ Model::Model(const char* filename) : verts_(), faces_() {
             faces_.push_back(f);
         }
     }
+
+    auto load_texture = [&filename](const std::string suffix, TGAImage &img){
+        size_t dot = filename.find_last_of('.');
+        if (dot == std::string::npos) return;
+        std::string texname = filename.substr(0, dot) + suffix;
+        img.read_tga_file(texname.c_str());
+    };
+    
+    load_texture("_nm_tangent.tga", normalmap_);
+    load_texture("_diffuse.tga", texmap_);
+    load_texture("_spec.tga", specularmap_);
+
     std::cout << "# v# " << verts_.size() << " f# "  << faces_.size() << "\n";
 }
 
@@ -56,32 +68,34 @@ int Model::nfaces() {
     return (int)faces_.size();
 }
 
-std::vector<VertexIndex> Model::face(int idx) {
-    return faces_[idx];
-}
-
 const std::vector<VertexIndex>& Model::face(int idx) const {
     return faces_[idx];
 }
 
-vec3 Model::vert(int i) {
-    return vec3(verts_[i]);
-}
-
-const vec3& Model::vert(int i) const {
+vec4 Model::vert(int i) const {
     return verts_[i];
 }
 
-vec2 Model::tex(int i) {
-    return vec2(texs_[i]);
-}
-const vec2& Model::tex(int i) const {
+vec2 Model::uv(int i) const {
     return texs_[i];
 }
 
-vec3 Model::norm(int i) {
-    return vec3(normals_[i]);
-}
-const vec3& Model::norm(int i) const {
+vec4 Model::norm(int i) const {
     return normals_[i];
 }
+
+vec4 Model::norm(const vec2& uv) const {
+    TGAColor c = normalmap_.get(uv[0]*normalmap_.width(), uv[1]*normalmap_.height());
+    return normalized(vec4(c[2]/127.5-1, c[1]/127.5-1, c[0]/127.5-1, 0.));
+}
+
+TGAColor Model::tex(const vec2& uv) const {
+    return texmap_.get(uv[0]*texmap_.width(), uv[1]*texmap_.height());
+}
+
+double Model::specular(const vec2& uv) const {
+    TGAColor c = specularmap_.get(uv[0]*specularmap_.width(), uv[1]*specularmap_.height());
+    return c[0];
+}
+
+
