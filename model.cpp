@@ -53,6 +53,7 @@ Model::Model(const std::string filename) : verts_(), faces_() {
     
     load_texture("_nm_tangent.tga", normalmap_);
     load_texture("_diffuse.tga", texmap_);
+    // load_texture("_glow.tga",    texmap_);
     load_texture("_spec.tga", specularmap_);
 
     std::cout << "# v# " << verts_.size() << " f# "  << faces_.size() << "\n";
